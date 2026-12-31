@@ -1,6 +1,8 @@
 
 import React, { useState, useEffect } from "react";
 import Plot from "react-plotly.js";
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 import {
   LayoutDashboard,
@@ -344,7 +346,7 @@ function Transactions({ dataset }) {
 
       try {
         const response = await fetch(
-          `http://127.0.0.1:8000/analytics/orders/${dataset}`
+          `${API_BASE_URL}/analytics/orders/${dataset}`
         );
 
         if (!response.ok) {
@@ -460,7 +462,7 @@ function SalesAnalytics({ dataset }) {
 
       try {
         const response = await fetch(
-  `http://127.0.0.1:8000/analytics/sales/${dataset}`
+  `${API_BASE_URL}/analytics/sales/${dataset}`
 );
 
         const result = await response.json();
@@ -824,7 +826,7 @@ function OrdersPage({ dataset }) {
 
       try {
         const response = await fetch(
-          `http://127.0.0.1:8000/analytics/orders/${dataset}`
+          `${API_BASE_URL}/analytics/orders/${dataset}`
         );
 
         const result = await response.json();
@@ -1012,7 +1014,7 @@ function CustomersPage({ dataset }) {
 
       try {
         const response = await fetch(
-          `http://127.0.0.1:8000/analytics/customers/${dataset}`
+          `${API_BASE_URL}/analytics/customers/${dataset}`
         );
 
         const result = await response.json();
@@ -1322,7 +1324,7 @@ function DataManagementPage({ setSalesDataset }) {
     formData.append("file", selectedFile);
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/upload", {
+      const response = await fetch(`${API_BASE_URL}/upload`, {
         method: "POST",
         body: formData,
       });
@@ -1598,7 +1600,7 @@ function DataCleaningPage() {
     formData.append("remove_duplicates", removeDuplicates);
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/clean", {
+      const response = await fetch(`${API_BASE_URL}/clean`, {
         method: "POST",
         body: formData,
       });
@@ -1937,7 +1939,7 @@ function PredictiveAnalyticsPage({ dataset }) {
 
       try {
         const response = await fetch(
-          `http://127.0.0.1:8000/analytics/forecast/${dataset}`
+          `${API_BASE_URL}/analytics/forecast/${dataset}`
         );
 
         const data = await response.json();
@@ -2102,7 +2104,7 @@ const fetchReportPreview = async () => {
 
   try {
     const response = await fetch(
-      `http://127.0.0.1:8000/analytics/sales/${dataset}`
+      `${API_BASE_URL}/analytics/sales/${dataset}`
     );
 
     if (!response.ok) {
@@ -2123,7 +2125,7 @@ const fetchReportPreview = async () => {
   const refreshReportHistory = async () => {
   try {
     const response = await fetch(
-      "http://127.0.0.1:8000/reports/history"
+      `${API_BASE_URL}/reports/history`
     );
 
     if (!response.ok) {
@@ -2147,7 +2149,7 @@ const handleClearHistory = async () => {
 
   try {
     const response = await fetch(
-      "http://127.0.0.1:8000/reports/history",
+      `${API_BASE_URL}/reports/history`,
       {
         method: "DELETE",
       }
@@ -2185,7 +2187,7 @@ useEffect(() => {
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/reports/excel/${dataset}?period=${period}`,
+        `${API_BASE_URL}/reports/excel/${dataset}?period=${period}`,
         {
           method: "POST",
         }
@@ -2230,7 +2232,7 @@ useEffect(() => {
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/reports/pdf/${dataset}?period=${period}`,
+        `${API_BASE_URL}/reports/pdf/${dataset}?period=${period}`,
         {
           method: "POST",
         }
@@ -2493,7 +2495,7 @@ useEffect(() => {
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/analytics/sales/${salesDataset}`
+        `${API_BASE_URL}/analytics/sales/${salesDataset}`
       );
 
       if (!response.ok) {

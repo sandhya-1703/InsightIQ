@@ -14,9 +14,18 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-pdfmetrics.registerFont(
-    TTFont("Arial", "C:/Windows/Fonts/arial.ttf")
-)
+# Cross-platform PDF font support
+WINDOWS_FONT = Path("C:/Windows/Fonts/arial.ttf")
+LINUX_FONT = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
+
+if WINDOWS_FONT.exists():
+    pdfmetrics.registerFont(TTFont("Arial", str(WINDOWS_FONT)))
+    PDF_FONT = "Arial"
+elif LINUX_FONT.exists():
+    pdfmetrics.registerFont(TTFont("DejaVuSans", str(LINUX_FONT)))
+    PDF_FONT = "DejaVuSans"
+else:
+    PDF_FONT = "Helvetica"
 from backend.app.cleaning import analyze_data_quality, clean_dataset
 from openpyxl.styles import Font, PatternFill, Border, Side, Alignment
 from openpyxl.utils import get_column_letter
@@ -57,7 +66,10 @@ if not REPORT_HISTORY_FILE.exists():
 # CORS Configuration
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=[
+        "http://localhost:5173",
+        "https://insight-iq.vercel.app",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -712,7 +724,7 @@ async def generate_pdf_report(dataset_id: str, period: str = "Monthly"):
         summary_table = Table(summary_data, colWidths=[250, 180])
 
         summary_table.setStyle(TableStyle([
-            ("FONTNAME", (0, 0), (-1, -1), "Arial"),
+            ("FONTNAME", (0, 0), (-1, -1), PDF_FONT),
             ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2563EB")),
             ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
             ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
