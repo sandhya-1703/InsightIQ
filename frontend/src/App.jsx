@@ -124,15 +124,21 @@ function Sidebar({ activePage, setActivePage }) {
         <p className="mt-2 text-xs leading-5 text-slate-400">
           Discover meaningful patterns in your business data.
         </p>
-        <button className="mt-4 w-full rounded-lg bg-blue-600 py-2 text-xs font-semibold hover:bg-blue-500">
-          Explore Insights
-        </button>
+        <button
+  onClick={() => setActivePage("Predictive Analytics")}
+  className="mt-4 w-full rounded-lg bg-blue-600 py-2 text-xs font-semibold hover:bg-blue-500"
+>
+  Explore Insights
+</button>
       </div>
 
-      <button className="mt-5 flex items-center gap-3 px-3 py-2 text-sm text-slate-400 hover:text-white">
-        <Settings size={19} />
-        Settings
-      </button>
+      <button
+  onClick={() => setActivePage("Settings")}
+  className="mt-5 flex items-center gap-3 px-3 py-2 text-sm text-slate-400 hover:text-white"
+>
+  <Settings size={19} />
+  Settings
+</button>
     </aside>
   );
 }
@@ -161,7 +167,7 @@ function StatCard({ stat }) {
 }
 
 
-function RevenueChart({ analytics }) {
+function RevenueChart({ analytics, currency }) {
   const monthlySales = analytics?.monthly_sales || [];
 
   return (
@@ -211,7 +217,7 @@ function RevenueChart({ analytics }) {
             },
             yaxis: {
               gridcolor: "rgba(148,163,184,0.12)",
-              tickprefix: "₹",
+              tickprefix: currency === "INR" ? "₹" : currency === "USD" ? "$" : currency === "EUR" ? "€" : "£",
               zeroline: false,
             },
           }}
@@ -230,7 +236,7 @@ function RevenueChart({ analytics }) {
 
 
 
-function SalesChart({ analytics }) {
+function SalesChart({ analytics, currency }) {
   const productSales = analytics?.product_sales || [];
 
   return (
@@ -250,7 +256,7 @@ function SalesChart({ analytics }) {
                 colors: ["#3b82f6", "#8b5cf6", "#06b6d4", "#f59e0b", "#10b981"],
               },
               textinfo: "none",
-              hovertemplate: "%{label}: ₹%{value:,.2f} (%{percent})<extra></extra>",
+              hovertemplate: `%{label}: ${currency === "INR" ? "₹" : currency === "USD" ? "$" : currency === "EUR" ? "€" : "£"}%{value:,.2f} (%{percent})<extra></extra>`,
             },
           ]}
           layout={{
@@ -290,7 +296,7 @@ function SalesChart({ analytics }) {
 
 
 
-function Transactions({ dataset }) {
+function Transactions({ dataset, currency }) {
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(false);
   const exportTransactions = () => {
@@ -414,7 +420,10 @@ function Transactions({ dataset }) {
                   <td className="px-5 py-4 font-medium">{item.customer}</td>
                   <td className="px-5 py-4 text-slate-400">{item.product}</td>
                   <td className="px-5 py-4 font-semibold">
-                    ₹{item.amount.toLocaleString("en-IN")}
+                    {new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: currency,
+}).format(item.amount)}
                   </td>
                   <td className="px-5 py-4">
                     <span className={`rounded-full px-3 py-1 text-xs ${
@@ -445,7 +454,7 @@ function Transactions({ dataset }) {
   );
 }
 
-function SalesAnalytics({ dataset }) {
+function SalesAnalytics({ dataset, currency }) {
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -566,7 +575,10 @@ function SalesAnalytics({ dataset }) {
           </p>
           <p className="mt-1 text-2xl font-bold text-blue-400">
             {analytics?.top_product
-              ? `₹${analytics.top_product.sales.toLocaleString("en-IN")}`
+              ? new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: currency,
+  }).format(analytics.top_product.sales)
               : "—"}
           </p>
         </div>
@@ -592,7 +604,10 @@ function SalesAnalytics({ dataset }) {
           </p>
           <p className="mt-1 text-2xl font-bold text-emerald-400">
             {analytics?.top_region
-              ? `₹${analytics.top_region.sales.toLocaleString("en-IN")}`
+              ? new Intl.NumberFormat("en-IN", {
+                  style: "currency",
+                  currency: currency,
+                }).format(analytics.top_region.sales)
               : "—"}
           </p>
         </div>
@@ -633,7 +648,7 @@ function SalesAnalytics({ dataset }) {
       },
       marker: { size: 8 },
       fillcolor: "rgba(59,130,246,0.10)",
-      hovertemplate: "%{x}<br>₹%{y:,.2f}<extra></extra>",
+     hovertemplate: `%{x}<br>${currency === "INR" ? "₹" : currency === "USD" ? "$" : currency === "EUR" ? "€" : "£"}%{y:,.2f}<extra></extra>`,
     },
   ]}
   layout={{
@@ -658,8 +673,7 @@ function SalesAnalytics({ dataset }) {
     },
     yaxis: {
       gridcolor: "rgba(148,163,184,0.12)",
-      tickprefix: "₹",
-    },
+    tickprefix: currency === "INR" ? "₹" : currency === "USD" ? "$" : currency === "EUR" ? "€" : "£",    },
   }}
   config={{ responsive: true, displayModeBar: false }}
   style={{ width: "100%" }}
@@ -692,8 +706,7 @@ function SalesAnalytics({ dataset }) {
                   y: analytics.product_sales.map((item) => item.sales),
                   type: "bar",
                   marker: { color: "#3b82f6" },
-                  hovertemplate: "%{x}<br>₹%{y:,.2f}<extra></extra>",
-                },
+hovertemplate: `%{x}<br>${currency === "INR" ? "₹" : currency === "USD" ? "$" : currency === "EUR" ? "€" : "£"}%{y:,.2f}<extra></extra>`,                },
               ]}
               layout={{
                 autosize: true,
@@ -704,7 +717,7 @@ function SalesAnalytics({ dataset }) {
                 margin: { l: 60, r: 20, t: 20, b: 60 },
                 yaxis: {
                   gridcolor: "rgba(148,163,184,0.12)",
-                  tickprefix: "₹",
+                  tickprefix: currency === "INR" ? "₹" : currency === "USD" ? "$" : currency === "EUR" ? "€" : "£",
                 },
               }}
               config={{ responsive: true, displayModeBar: false }}
@@ -734,8 +747,7 @@ function SalesAnalytics({ dataset }) {
                   type: "pie",
                   hole: 0.45,
                   textinfo: "label+percent",
-                  hovertemplate: "%{label}<br>₹%{value:,.2f}<extra></extra>",
-                },
+hovertemplate: `%{label}<br>${currency === "INR" ? "₹" : currency === "USD" ? "$" : currency === "EUR" ? "€" : "£"}%{value:,.2f}<extra></extra>`,                },
               ]}
               layout={{
                 autosize: true,
@@ -767,7 +779,7 @@ function SalesAnalytics({ dataset }) {
 }
 
 
-function OrdersPage({ dataset }) {
+function OrdersPage({ dataset, currency }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -966,7 +978,10 @@ function OrdersPage({ dataset }) {
                     </td>
 
                     <td className="px-5 py-4 font-semibold">
-                      ₹{Number(order.amount).toLocaleString("en-IN")}
+                      {new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: currency,
+}).format(Number(order.amount))}
                     </td>
 
                     <td className="px-5 py-4 text-slate-400">
@@ -1263,12 +1278,12 @@ function CustomersPage({ dataset }) {
                           <td className="px-5 py-4">
                             {customer.orders}
                           </td>
-
                           <td className="px-5 py-4 font-semibold">
-                            ₹{customer.spent.toLocaleString("en-IN", {
-                              maximumFractionDigits: 2,
-                            })}
-                          </td>
+  {new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: currency,
+  }).format(customer.spent)}
+</td>
 
                           <td className="px-5 py-4">
                             <span className={`rounded-full px-3 py-1 text-xs ${
@@ -1294,7 +1309,103 @@ function CustomersPage({ dataset }) {
     </div>
   );
 }
+function SettingsPage({ currency, setCurrency }) {
+  const [dateFormat, setDateFormat] = useState("DD/MM/YYYY");
+  const [notifications, setNotifications] = useState(true);
+  const [saved, setSaved] = useState(false);
 
+  function saveSettings() {
+    localStorage.setItem(
+      "insightiq_settings",
+      JSON.stringify({ currency, dateFormat, notifications })
+    );
+    setSaved(true);
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold">Settings</h1>
+        <p className="mt-2 text-sm text-slate-400">
+          Customize your InsightIQ experience.
+        </p>
+      </div>
+
+      <div className="rounded-2xl border border-slate-800 bg-[#151f30] p-6 space-y-6">
+        <h2 className="text-lg font-semibold">General Preferences</h2>
+
+        <div>
+          <label className="mb-2 block text-sm text-slate-400">
+            Currency
+          </label>
+          <select
+            value={currency}
+            onChange={(e) => {
+              setCurrency(e.target.value);
+              setSaved(false);
+            }}
+            className="w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-white"
+          >
+            <option value="INR">Indian Rupee (₹)</option>
+            <option value="USD">US Dollar ($)</option>
+            <option value="EUR">Euro (€)</option>
+            <option value="GBP">British Pound (£)</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="mb-2 block text-sm text-slate-400">
+            Date Format
+          </label>
+          <select
+            value={dateFormat}
+            onChange={(e) => {
+              setDateFormat(e.target.value);
+              setSaved(false);
+            }}
+            className="w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-white"
+          >
+            <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+            <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+            <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+          </select>
+        </div>
+
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="font-medium">Notifications</p>
+            <p className="text-xs text-slate-400">
+              Enable application notifications preference.
+            </p>
+          </div>
+
+          <input
+            type="checkbox"
+            checked={notifications}
+            onChange={(e) => {
+              setNotifications(e.target.checked);
+              setSaved(false);
+            }}
+            className="h-5 w-5 accent-blue-500"
+          />
+        </div>
+
+        <button
+          onClick={saveSettings}
+          className="rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold hover:bg-blue-500"
+        >
+          Save Settings
+        </button>
+
+        {saved && (
+          <p className="text-sm text-emerald-400">
+            Settings saved successfully!
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
 
 
 function DataManagementPage({ setSalesDataset }) {
@@ -1922,7 +2033,7 @@ function DataCleaningPage() {
     </div>
   );
 }
-function PredictiveAnalyticsPage({ dataset }) {
+function PredictiveAnalyticsPage({ dataset, currency }) {
   const [forecast, setForecast] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -1959,6 +2070,17 @@ function PredictiveAnalyticsPage({ dataset }) {
 
     fetchForecast();
   }, [dataset]);
+  const historicalSales = forecast?.historical_sales || [];
+
+const firstSale = historicalSales[0] || 0;
+const lastSale = historicalSales[historicalSales.length - 1] || 0;
+
+const salesTrend =
+  lastSale > firstSale
+    ? "increasing"
+    : lastSale < firstSale
+    ? "decreasing"
+    : "stable";
 
   return (
     <div className="space-y-6">
@@ -1993,12 +2115,18 @@ function PredictiveAnalyticsPage({ dataset }) {
             {[
               {
                 title: "Predicted Revenue",
-                value: `₹${forecast.predicted_total.toLocaleString("en-IN")}`,
+                value: new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: currency,
+}).format(forecast.predicted_total),
                 change: "4 forecast periods",
               },
               {
                 title: "Average Sales",
-                value: `₹${forecast.average_sales.toLocaleString("en-IN")}`,
+                value: new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: currency,
+}).format(forecast.average_sales),
                 change: "Historical average",
               },
               {
@@ -2060,7 +2188,7 @@ function PredictiveAnalyticsPage({ dataset }) {
                 xaxis: { gridcolor: "rgba(148,163,184,0.08)" },
                 yaxis: {
                   gridcolor: "rgba(148,163,184,0.12)",
-                  tickprefix: "₹",
+                  tickprefix: currency === "INR" ? "₹" : currency === "USD" ? "$" : currency === "EUR" ? "€" : "£",
                 },
                 legend: { orientation: "h", y: -0.2 },
               }}
@@ -2078,13 +2206,56 @@ function PredictiveAnalyticsPage({ dataset }) {
               value. They are not a trained machine-learning prediction.
             </p>
           </div>
+          <div className="rounded-2xl border border-blue-500/20 bg-[#151f30] p-6">
+  <div className="flex items-center gap-3">
+    <span className="text-2xl">✨</span>
+    <div>
+      <h2 className="text-lg font-semibold">AI Business Insights</h2>
+      <p className="text-xs text-blue-400">Automated business analysis</p>
+    </div>
+  </div>
+
+  <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div className="rounded-xl bg-slate-900 p-4">
+      <p className="text-sm text-slate-400">Sales Trend</p>
+      <h3 className="mt-2 text-xl font-semibold capitalize">{salesTrend}</h3>
+      <p className="mt-2 text-xs text-slate-400">
+        Based on the first and latest historical sales values.
+      </p>
+    </div>
+
+    <div className="rounded-xl bg-slate-900 p-4">
+      <p className="text-sm text-slate-400">Average Sales</p>
+      <h3 className="mt-2 text-xl font-semibold">
+        {new Intl.NumberFormat("en-IN", {
+          style: "currency",
+          currency: currency,
+        }).format(forecast.average_sales)}
+      </h3>
+      <p className="mt-2 text-xs text-slate-400">
+        Use this as a baseline when monitoring performance.
+      </p>
+    </div>
+
+    <div className="rounded-xl bg-slate-900 p-4 sm:col-span-2">
+      <p className="text-sm text-slate-400">Business Recommendation</p>
+      <p className="mt-2 text-sm text-slate-300">
+        {salesTrend === "increasing"
+          ? "Sales are trending upward. Identify the factors contributing to growth and maintain those strategies."
+          : salesTrend === "decreasing"
+          ? "Sales are trending downward. Review pricing, customer demand and product performance."
+          : "Sales appear stable. Explore opportunities to improve revenue and customer engagement."}
+      </p>
+    </div>
+  </div>
+</div>
         </>
       )}
     </div>
   );
 }
 
-function ReportsPage({ dataset }) {
+function ReportsPage({ dataset, currency }) {
   const [period, setPeriod] = useState("Monthly");
   const [generating, setGenerating] = useState(false);
   const [generatingPDF, setGeneratingPDF] = useState(false);
@@ -2290,10 +2461,10 @@ useEffect(() => {
       <div className="rounded-xl bg-slate-900/70 p-5">
         <p className="text-sm text-slate-400">Total Sales</p>
         <h3 className="mt-2 text-2xl font-bold">
-          ₹{preview.total_sales.toLocaleString("en-IN", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-          })}
+          {new Intl.NumberFormat("en-IN", {
+            style: "currency",
+            currency: currency,
+          }).format(preview.total_sales)}
         </h3>
       </div>
 
@@ -2307,10 +2478,10 @@ useEffect(() => {
       <div className="rounded-xl bg-slate-900/70 p-5">
         <p className="text-sm text-slate-400">Average Order Value</p>
         <h3 className="mt-2 text-2xl font-bold">
-          ₹{preview.average_order_value.toLocaleString("en-IN", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-          })}
+          {new Intl.NumberFormat("en-IN", {
+            style: "currency",
+            currency: currency,
+          }).format(preview.average_order_value)}
         </h3>
       </div>
 
@@ -2475,6 +2646,10 @@ useEffect(() => {
 
 function App() {
   const [activePage, setActivePage] = useState("Overview");
+  const [currency, setCurrency] = useState(() => {
+  const saved = localStorage.getItem("insightiq_settings");
+  return saved ? JSON.parse(saved).currency || "INR" : "INR";
+});
   const [overviewAnalytics, setOverviewAnalytics] = useState(null);
 const [overviewLoading, setOverviewLoading] = useState(false);
   const [salesDataset, setSalesDataset] = useState(() => {
@@ -2535,7 +2710,10 @@ const stats = [
     value: overviewLoading
       ? "Loading..."
       : overviewAnalytics
-      ? `₹${overviewAnalytics.total_sales.toLocaleString("en-IN")}`
+      ? new Intl.NumberFormat("en-IN", {
+          style: "currency",
+          currency: currency,
+        }).format(overviewAnalytics.total_sales)
       : "—",
     change: "From uploaded dataset",
     positive: true,
@@ -2559,8 +2737,10 @@ const stats = [
     value: overviewLoading
       ? "Loading..."
       : overviewAnalytics
-      ? `₹${overviewAnalytics.average_order_value.toLocaleString("en-IN")}`
-      : "—",
+? new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: currency,
+  }).format(overviewAnalytics.average_order_value)      : "—",
     change: "Average revenue per order",
     positive: true,
     icon: TrendingUp,
@@ -2583,10 +2763,10 @@ const stats = [
         return <h1>Business Overview</h1>;
 
       case "Sales Analytics":
-        return <SalesAnalytics dataset={salesDataset} />;
+  return <SalesAnalytics dataset={salesDataset} currency={currency} />;
 
       case "Orders":
-  return <OrdersPage dataset={salesDataset} />;
+  return <OrdersPage dataset={salesDataset} currency={currency} />;
 
       case "Customers":
   return <CustomersPage dataset={salesDataset} />;
@@ -2597,15 +2777,34 @@ const stats = [
               setSalesDataset={setSalesDataset}
               />
             );
+            case "Settings":
+  return <SettingsPage currency={currency} setCurrency={setCurrency} />;
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold">Settings</h1>
+        <p className="mt-2 text-sm text-slate-400">
+          Manage your InsightIQ application preferences.
+        </p>
+      </div>
+
+      <div className="rounded-2xl border border-slate-800 bg-[#151f30] p-6">
+        <h2 className="text-lg font-semibold">General Settings</h2>
+        <p className="mt-2 text-sm text-slate-400">
+          Settings options will be available here.
+        </p>
+      </div>
+    </div>
+  );
 
       case "Data Cleaning":
         return <DataCleaningPage />;
 
       case "Predictive Analytics":
-  return <PredictiveAnalyticsPage dataset={salesDataset} />;
+  return <PredictiveAnalyticsPage dataset={salesDataset} currency={currency} />;
 
-      case "Reports":
-  return <ReportsPage dataset={salesDataset} />;
+     case "Reports":
+  return <ReportsPage dataset={salesDataset} currency={currency} />;
 
       default:
         return <h1>Business Overview</h1>;
@@ -2686,13 +2885,13 @@ const stats = [
                       </div>
                       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
                         <div className="xl:col-span-2">
-                          <RevenueChart analytics={overviewAnalytics} />
+                          <RevenueChart analytics={overviewAnalytics} currency={currency} />
                           </div>
                           <div>
-                            <SalesChart analytics={overviewAnalytics} />
+                            <SalesChart analytics={overviewAnalytics} currency={currency} />
                             </div>
                             </div>
-                            <Transactions dataset={salesDataset} />
+                            <Transactions dataset={salesDataset} currency={currency} />
                             </>
                             ) : (
                               renderPage()
