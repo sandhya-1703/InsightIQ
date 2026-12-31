@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "lucide-react": "^1.96.0",
+    "plotly.js": "^4.4.0",
+    "react-plotly.js": "^4.1.0",
+    "tailwindcss": "^4.3.5"
+  }
+}
