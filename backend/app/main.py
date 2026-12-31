@@ -67,9 +67,9 @@ if not REPORT_HISTORY_FILE.exists():
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://localhost:5173",
-        "https://insight-iq.vercel.app",
-    ],
+    "http://localhost:5173",
+    "https://insightiq-opal.vercel.app",
+],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
